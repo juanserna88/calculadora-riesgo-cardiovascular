@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Índice de Riesgo Cardiometabólico | Medicina Online — Dr. Juan Serna</title>
+<style>
+  :root{
+    --verde:#155f4b;
+    --verde-oscuro:#073f35;
+    --lima:#d6ee54;
+    --fondo:#f7f8f2;
+    --texto:#12302c;
+    --gris:#687975;
+    --borde:#dce4df;
+    --blanco:#ffffff;
+    --amarillo:#f3c665;
+    --naranja:#e08a4b;
+    --rojo:#c94f43;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    color:var(--texto);
+    background:radial-gradient(circle at 10% 0%, #edf5c7, transparent 420px), var(--fondo);
+    font-family:Arial, Helvetica, sans-serif;
+  }
+  button,input,select{font:inherit;}
+  .contenedor{width:min(1080px, calc(100% - 32px));margin:auto;}
+
+  /* ---------- PANTALLA DE ACCESO ---------- */
+  #acceso{
+    position:fixed;inset:0;z-index:50;
+    display:grid;place-items:center;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(214,238,84,0.10), transparent 45%),
+      var(--verde-oscuro);
+    padding:20px;
+  }
+  .tarjeta-acceso{
+    width:min(420px, 100%);
+    padding:40px 34px;
+    border-radius:22px;
+    background:var(--blanco);
+    box-shadow:0 30px 80px rgba(0,0,0,0.35);
+    text-align:center;
+  }
+  .sello{
+    width:56px;height:56px;margin:0 auto 18px;
+    display:grid;place-items:center;
+    border-radius:16px;
+    background:var(--verde-oscuro);
+    color:var(--lima);
+    font-family:Georgia, serif;
+    font-size:1.6rem;
+    font-weight:700;
+  }
+  .tarjeta-acceso h1{
+    margin:0 0 6px;
+    font-family:Georgia, serif;
+    font-size:1.55rem;
+    font-weight:500;
+    letter-spacing:-0.02em;
+  }
+  .tarjeta-acceso p.sub{
+    margin:0 0 26px;
+    color:var(--gris);
+    font-size:0.9rem;
+    line-height:1.5;
+  }
+  .campo-clave{
+    position:relative;
+    text-align:left;
+  }
+  .campo-clave label{
+    display:block;
+    margin-bottom:7px;
+    font-size:0.8rem;
+    font-weight:750;
+  }
+  #claveInput{
+    width:100%;
+    min-height:52px;
+    padding:12px 14px;
+    border:1px solid var(--borde);
+    border-radius:13px;
+    background:var(--fondo);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    outline:none;
+  }
+  #claveInput:focus{
+    border-color:var(--verde);
+    box-shadow:0 0 0 4px rgba(21,95,75,0.1);
+  }
+  .error-acceso{
+    display:none;
+    margin-top:12px;
+    padding:10px 12px;
+    border-radius:11px;
+    color:#8f2d26;
+    background:#fcebea;
+    font-size:0.8rem;
+    text-align:left;
+  }
+  .error-acceso.visible{display:block;}
+  .boton-entrar{
+    width:100%;
+    min-height:52px;
+    margin-top:20px;
+    border:0;
+    border-radius:13px;
+    background:var(--lima);
+    color:#173c33;
+    font-weight:850;
+    cursor:pointer;
+    transition:transform .2s;
+  }
+  .boton-entrar:hover{transform:translateY(-2px);}
+  .nota-acceso{
+    margin-top:20px;
+    color:var(--gris);
+    font-size:0.72rem;
+    line-height:1.5;
+  }
+
+  /* ---------- CONTENIDO PRINCIPAL ---------- */
+  #app{display:none;}
+  #app.visible{display:block;}
+
+  nav{
+    min-height:78px;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;
+  }
+  .marca{display:flex;align-items:center;gap:12px;font-size:1.15rem;font-weight:800;}
+  .logo{
+    width:40px;height:40px;
+    display:grid;place-items:center;
+    border-radius:12px;color:var(--lima);background:var(--verde-oscuro);
+    font-family:Georgia, serif;font-size:1.1rem;
+  }
+  .firma-nav{color:var(--gris);font-size:0.82rem;text-align:right;}
+  .firma-nav strong{color:var(--verde-oscuro);}
+
+  header.hero{padding:34px 0 44px;}
+  .etiqueta{
+    color:var(--verde);font-size:0.76rem;font-weight:800;
+    letter-spacing:0.12em;text-transform:uppercase;
+  }
+  h1.titulo-hero{
+    max-width:720px;margin:14px 0 14px;
+    font-family:Georgia, serif;
+    font-size:clamp(2.1rem, 4.4vw, 3.1rem);
+    font-weight:500;line-height:1.05;letter-spacing:-0.03em;
+  }
+  h1.titulo-hero em{color:var(--verde);font-style:normal;}
+  .intro-hero{max-width:620px;color:var(--gris);font-size:1.02rem;line-height:1.6;}
+
+  .grid-principal{
+    display:grid;grid-template-columns:1.05fr 0.95fr;
+    gap:0;overflow:hidden;
+    border-radius:26px;
+    background:var(--blanco);
+    box-shadow:0 25px 70px rgba(7,63,53,0.12);
+    margin-bottom:60px;
+  }
+  .formulario,.panel-resultado{padding:clamp(24px,3.4vw,44px);}
+  .panel-resultado{
+    min-height:560px;color:var(--blanco);background:var(--verde-oscuro);
+  }
+
+  h2{margin:0 0 6px;font-family:Georgia, serif;font-size:clamp(1.5rem,2.6vw,1.9rem);font-weight:500;}
+  .descripcion{margin:0 0 22px;color:var(--gris);font-size:0.9rem;}
+
+  fieldset{border:0;margin:0 0 22px;padding:0;}
+  legend{
+    padding:0;margin-bottom:12px;
+    font-size:0.72rem;font-weight:800;
+    letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--verde);
+  }
+  .campos{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .campo{display:grid;gap:6px;}
+  .campo.completo{grid-column:1/-1;}
+  label{font-size:0.82rem;font-weight:750;}
+  .entrada{position:relative;}
+  input,select{
+    width:100%;min-height:48px;
+    padding:11px 62px 11px 13px;
+    border:1px solid var(--borde);border-radius:12px;
+    background:var(--blanco);color:var(--texto);outline:none;
+  }
+  select{padding-right:13px;}
+  input:focus,select:focus{
+    border-color:var(--verde);box-shadow:0 0 0 4px rgba(21,95,75,0.1);
+  }
+  .unidad{
+    position:absolute;top:50%;right:12px;transform:translateY(-50%);
+    color:var(--gris);font-size:0.7rem;
+  }
+  .ayuda{color:var(--gris);font-size:0.7rem;}
+
+  .error{
+    display:none;margin-top:14px;padding:11px 13px;border-radius:12px;
+    color:#8f2d26;background:#fcebea;font-size:0.8rem;
+  }
+  .error.visible{display:block;}
+
+  .boton-principal{
+    width:100%;min-height:52px;margin-top:20px;border:0;border-radius:13px;
+    color:#173c33;background:var(--lima);cursor:pointer;font-weight:850;
+    transition:transform .2s;
+  }
+  .boton-principal:hover{transform:translateY(-2px);}
+
+  /* Resultado */
+  .estado-vacio{
+    min-height:460px;display:grid;place-content:center;
+    color:rgba(255,255,255,0.55);text-align:center;
+  }
+  .icono-vacio{
+    width:72px;height:72px;display:grid;place-items:center;margin:0 auto 16px;
+    border:1px solid rgba(255,255,255,0.2);border-radius:50%;
+    color:var(--lima);font-family:Georgia, serif;font-size:1.9rem;
+  }
+  .resultado{display:none;}
+  .resultado.visible{display:block;}
+
+  .aguja-wrap{display:grid;place-items:center;margin:8px 0 6px;}
+  .numero-riesgo{
+    text-align:center;margin-top:-64px;
+  }
+  .numero-riesgo strong{
+    display:block;font-family:Georgia, serif;font-size:2.3rem;font-weight:500;
+  }
+  .numero-riesgo span{
+    display:block;color:rgba(255,255,255,0.6);font-size:0.7rem;
+    letter-spacing:0.06em;text-transform:uppercase;
+  }
+
+  .insignia{
+    display:inline-block;margin:16px 0 8px;padding:7px 12px;border-radius:999px;
+    color:#173c33;background:var(--lima);font-size:0.74rem;font-weight:850;
+  }
+  .resumen-riesgo{color:rgba(255,255,255,0.72);font-size:0.9rem;line-height:1.5;}
+
+  .desglose{
+    display:grid;gap:8px;margin-top:20px;
+  }
+  .fila-desglose{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:9px 12px;border-radius:11px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.1);
+    font-size:0.78rem;
+  }
+  .fila-desglose .pts{
+    font-family:Georgia, serif;font-weight:700;color:var(--lima);
+  }
+
+  .alertas{display:grid;gap:8px;margin-top:16px;}
+  .alerta{
+    padding:10px 12px;border-radius:11px;
+    color:rgba(255,255,255,0.86);background:rgba(255,255,255,0.08);
+    font-size:0.76rem;line-height:1.4;
+  }
+
+  .boton-imprimir{
+    margin-top:16px;padding:10px 14px;border:1px solid rgba(255,255,255,0.28);
+    border-radius:11px;color:var(--blanco);background:transparent;cursor:pointer;font-weight:700;
+  }
+
+  .advertencia{
+    display:grid;grid-template-columns:auto 1fr;gap:14px;
+    margin-bottom:44px;padding:20px;border:1px solid #d9d3aa;border-radius:16px;background:#fffdf1;
+  }
+  .advertencia p{margin:3px 0 0;color:#6c674e;font-size:0.83rem;line-height:1.5;}
+
+  footer{
+    padding:24px 0 40px;border-top:1px solid var(--borde);
+    color:var(--gris);font-size:0.76rem;
+  }
+  footer strong{color:var(--verde-oscuro);}
+
+  @media (max-width:880px){
+    .grid-principal{grid-template-columns:1fr;}
+    .campos{grid-template-columns:1fr;}
+    .campo.completo{grid-column:auto;}
+  }
+
+  @media print{
+    #acceso,nav,header.hero,.formulario,.advertencia,footer,.boton-imprimir{display:none !important;}
+    .contenedor{width:100%;}
+    .grid-principal{display:block;margin:0;box-shadow:none;}
+    .panel-resultado{min-height:100vh;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= PANTALLA DE ACCESO ================= -->
+  <div id="acceso">
+    <div class="tarjeta-acceso">
+      <div class="sello">♥</div>
+      <h1>Índice de Riesgo Cardiometabólico</h1>
+      <p class="sub">Acceso restringido · Dr. Juan Serna — Medicina Online</p>
+
+      <form id="formularioAcceso" novalidate>
+        <div class="campo-clave">
+          <label for="claveInput">Contraseña de acceso</label>
+          <input id="claveInput" type="text" autocomplete="off" placeholder="Ingresa la clave" spellcheck="false">
+        </div>
+        <div class="error-acceso" id="errorAcceso">Clave incorrecta. Intenta nuevamente.</div>
+        <button class="boton-entrar" id="botonEntrar" type="submit">Ingresar →</button>
+      </form>
+
+      <p class="nota-acceso">
+        Esta clave solo limita el acceso casual a la herramienta; no constituye
+        un mecanismo de seguridad. No ingreses datos que permitan identificar a un paciente.
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= CONTENIDO PRINCIPAL ================= -->
+  <div id="app">
+    <nav class="contenedor">
+      <div class="marca"><span class="logo">♥</span>Medicina Online</div>
+      <div class="firma-nav">Elaborado por <strong>Dr. Juan Serna</strong><br>Herramienta educativa</div>
+    </nav>
+
+    <header class="hero contenedor">
+      <div class="etiqueta">Lectura orientativa · No es un score clínico validado</div>
+      <h1 class="titulo-hero">Un panorama <em>cardiometabólico</em>, no un diagnóstico.</h1>
+      <p class="intro-hero">
+        Combina perfil lipídico, edad, peso (e IMC si añades tu talla), glicemia al azar
+        y HbA1c en un índice orientativo. No reemplaza calculadoras clínicas validadas
+        como ASCVD, SCORE2 o Framingham, ni una valoración médica presencial.
+      </p>
+    </header>
+
+    <section class="contenedor grid-principal">
+      <form class="formulario" id="formulario" novalidate>
+        <h2>Ingresa los datos</h2>
+        <p class="descripcion">Usa las unidades indicadas en cada campo.</p>
+
+        <fieldset>
+          <legend>Datos generales</legend>
+          <div class="campos">
+            <div class="campo">
+              <label for="edad">Edad</label>
+              <div class="entrada">
+                <input id="edad" type="number" min="1" max="120" step="1" placeholder="Ej. 45">
+                <span class="unidad">años</span>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="sexo">Sexo (referencia HDL)</label>
+              <select id="sexo">
+                <option value="hombre">Hombre</option>
+                <option value="mujer">Mujer</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="peso">Peso</label>
+              <div class="entrada">
+                <input id="peso" type="number" min="1" step="0.1" placeholder="Ej. 78">
+                <span class="unidad">kg</span>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="talla">Talla (opcional, para IMC)</label>
+              <div class="entrada">
+                <input id="talla" type="number" min="1" step="0.1" placeholder="Ej. 172">
+                <span class="unidad">cm</span>
+              </div>
+              <span class="ayuda">Si la dejas vacía, el IMC no se incluye en el índice.</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Perfil lipídico (mg/dL)</legend>
+          <div class="campos">
+            <div class="campo">
+              <label for="total">Colesterol total</label>
+              <input id="total" type="number" min="0" step="0.1" placeholder="Ej. 190">
+            </div>
+            <div class="campo">
+              <label for="hdl">Colesterol HDL</label>
+              <input id="hdl" type="number" min="0" step="0.1" placeholder="Ej. 48">
+            </div>
+            <div class="campo">
+              <label for="ldl">Colesterol LDL</label>
+              <input id="ldl" type="number" min="0" step="0.1" placeholder="Opcional, se estima">
+            </div>
+            <div class="campo">
+              <label for="trigliceridos">Triglicéridos</label>
+              <input id="trigliceridos" type="number" min="0" step="0.1" placeholder="Ej. 130">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Metabolismo de la glucosa</legend>
+          <div class="campos">
+            <div class="campo">
+              <label for="glicemia">Glicemia al azar</label>
+              <div class="entrada">
+                <input id="glicemia" type="number" min="0" step="0.1" placeholder="Ej. 110">
+                <span class="unidad">mg/dL</span>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="hba1c">HbA1c</label>
+              <div class="entrada">
+                <input id="hba1c" type="number" min="0" step="0.1" placeholder="Ej. 5.6">
+                <span class="unidad">%</span>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="error" id="error" role="alert"></div>
+
+        <button class="boton-principal" id="botonCalcular" type="submit">Calcular índice →</button>
+      </form>
+
+      <div class="panel-resultado" aria-live="polite">
+        <div class="estado-vacio" id="estadoVacio">
+          <div>
+            <div class="icono-vacio">∿</div>
+            <strong>El índice aparecerá aquí</strong>
+            <div>Completa los datos del formulario.</div>
+          </div>
+        </div>
+
+        <div class="resultado" id="resultado">
+          <div class="etiqueta" style="color:var(--lima)">Resumen del índice</div>
+
+          <div class="aguja-wrap">
+            <svg id="svgAguja" width="220" height="130" viewBox="0 0 220 130">
+              <path d="M14 116 A96 96 0 0 1 60 30" stroke="#3fae7a" stroke-width="16" fill="none" stroke-linecap="round"/>
+              <path d="M60 30 A96 96 0 0 1 110 16" stroke="#d6ee54" stroke-width="16" fill="none" stroke-linecap="round"/>
+              <path d="M110 16 A96 96 0 0 1 160 30" stroke="#f3c665" stroke-width="16" fill="none" stroke-linecap="round"/>
+              <path d="M160 30 A96 96 0 0 1 206 116" stroke="#c94f43" stroke-width="16" fill="none" stroke-linecap="round"/>
+              <line id="agujaLinea" x1="110" y1="116" x2="110" y2="34" stroke="white" stroke-width="4" stroke-linecap="round" transform="rotate(0 110 116)"/>
+              <circle cx="110" cy="116" r="7" fill="white"/>
+            </svg>
+          </div>
+
+          <div class="numero-riesgo">
+            <strong id="salidaPuntaje">—</strong>
+            <span>Puntos del índice</span>
+          </div>
+
+          <div style="text-align:center;">
+            <span class="insignia" id="insignia"></span>
+          </div>
+
+          <p class="resumen-riesgo" id="resumen" style="text-align:center;"></p>
+
+          <div class="desglose" id="desglose"></div>
+          <div class="alertas" id="alertas"></div>
+
+          <button type="button" class="boton-imprimir" onclick="window.print()">Imprimir resumen</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="contenedor advertencia">
+      <span>⚠️</span>
+      <div>
+        <strong>Información educativa, no diagnóstico.</strong>
+        <p>
+          Este índice es una construcción propia con fines docentes, pensada para ilustrar
+          cómo interactúan varios factores cardiometabólicos. No está validada clínicamente,
+          no calcula un riesgo a 10 años y no incluye variables como presión arterial,
+          tabaquismo o antecedentes familiares. Para una estimación de riesgo real, usa
+          calculadoras validadas (ASCVD, SCORE2) junto con valoración médica.
+        </p>
+      </div>
+    </aside>
+
+    <footer class="contenedor">
+      Herramienta desarrollada por <strong>Dr. Juan Serna</strong> — Medicina Online.
+      Los datos se procesan únicamente en este dispositivo y no se almacenan ni se envían a ningún servidor.
+    </footer>
+  </div>
+
+<script>
+  /* ---------- Acceso ---------- */
+  const CLAVE_CORRECTA = "MED1234";
+  const formularioAcceso = document.getElementById("formularioAcceso");
+  const claveInput = document.getElementById("claveInput");
+  const errorAcceso = document.getElementById("errorAcceso");
+  const acceso = document.getElementById("acceso");
+  const app = document.getElementById("app");
+  const botonEntrar = document.getElementById("botonEntrar");
+
+  function intentarAcceso() {
+    const valor = (claveInput.value || "").trim().toUpperCase();
+    if (valor === CLAVE_CORRECTA) {
+      errorAcceso.classList.remove("visible");
+      acceso.style.display = "none";
+      app.classList.add("visible");
+    } else {
+      errorAcceso.classList.add("visible");
+      claveInput.focus();
+      claveInput.select();
+    }
+  }
+
+  // Cubrimos submit del form, clic del botón y tecla Enter por separado,
+  // para que funcione sin importar cómo se renderice la vista previa.
+  formularioAcceso.addEventListener("submit", (e) => {
+    e.preventDefault();
+    intentarAcceso();
+  });
+
+  botonEntrar.addEventListener("click", (e) => {
+    e.preventDefault();
+    intentarAcceso();
+  });
+
+  claveInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      intentarAcceso();
+    }
+  });
+
+  /* ---------- Calculadora ---------- */
+  const formulario = document.getElementById("formulario");
+
+  function num(id) {
+    return Number.parseFloat(document.getElementById(id).value);
+  }
+
+  function mostrarError(mensaje) {
+    const error = document.getElementById("error");
+    error.textContent = mensaje;
+    error.classList.add("visible");
+  }
+
+  function calcularIndice(evento) {
+    if (evento) evento.preventDefault();
+    document.getElementById("error").classList.remove("visible");
+
+    const edad = num("edad");
+    const peso = num("peso");
+    const talla = num("talla");
+    const total = num("total");
+    const hdl = num("hdl");
+    let ldl = num("ldl");
+    const trigliceridos = num("trigliceridos");
+    const glicemia = num("glicemia");
+    const hba1c = num("hba1c");
+    const sexo = document.getElementById("sexo").value;
+
+    const obligatorios = [edad, peso, total, hdl, trigliceridos, glicemia, hba1c];
+    if (!obligatorios.every((v) => Number.isFinite(v) && v > 0)) {
+      mostrarError("Completa edad, peso, colesterol total, HDL, triglicéridos, glicemia y HbA1c con valores mayores que cero. El LDL y la talla son opcionales.");
+      return;
+    }
+
+    if (hdl >= total) {
+      mostrarError("Revisa los datos: el HDL debe ser menor que el colesterol total.");
+      return;
+    }
+
+    let ldlCalculado = false;
+    if (!(Number.isFinite(ldl) && ldl > 0)) {
+      if (trigliceridos < 400) {
+        ldl = total - hdl - trigliceridos / 5;
+        ldlCalculado = true;
+      } else {
+        ldl = null;
+      }
+    }
+
+    if (ldl !== null && (ldl < 0 || ldl > total)) {
+      mostrarError("Revisa los datos: el LDL no puede ser negativo ni mayor que el colesterol total.");
+      return;
+    }
+
+    const noHdl = total - hdl;
+    const imc = Number.isFinite(talla) && talla > 0 ? peso / Math.pow(talla / 100, 2) : null;
+
+    // ---------- Puntaje (índice propio, no validado clínicamente) ----------
+    const items = [];
+    let puntaje = 0;
+
+    function agregar(etiqueta, pts, detalle) {
+      puntaje += pts;
+      items.push({ etiqueta, pts, detalle });
+    }
+
+    // Edad
+    let ptsEdad = edad < 40 ? 0 : edad < 50 ? 1 : edad < 60 ? 2 : edad < 70 ? 3 : 4;
+    agregar("Edad", ptsEdad, `${edad} años`);
+
+    // LDL
+    if (ldl !== null) {
+      let ptsLdl = ldl < 100 ? 0 : ldl < 130 ? 1 : ldl < 160 ? 2 : ldl < 190 ? 3 : 4;
+      agregar("LDL", ptsLdl, `${ldl.toFixed(0)} mg/dL${ldlCalculado ? " · estimado (Friedewald)" : ""}`);
+    } else {
+      agregar("LDL", 0, "No estimado (triglicéridos ≥ 400 mg/dL)");
+    }
+
+    // HDL bajo
+    const hdlBajo = hdl < (sexo === "hombre" ? 40 : 50);
+    agregar("HDL", hdlBajo ? 1 : 0, `${hdl.toFixed(0)} mg/dL${hdlBajo ? " · bajo para la referencia" : ""}`);
+
+    // No-HDL
+    let ptsNoHdl = noHdl >= 190 ? 2 : noHdl >= 160 ? 1 : 0;
+    agregar("Colesterol no-HDL", ptsNoHdl, `${noHdl.toFixed(0)} mg/dL`);
+
+    // Triglicéridos
+    let ptsTg = trigliceridos >= 500 ? 3 : trigliceridos >= 200 ? 2 : trigliceridos >= 150 ? 1 : 0;
+    agregar("Triglicéridos", ptsTg, `${trigliceridos.toFixed(0)} mg/dL`);
+
+    // IMC
+    if (imc !== null) {
+      let ptsImc = imc >= 30 ? 2 : imc >= 25 ? 1 : 0;
+      agregar("IMC", ptsImc, `${imc.toFixed(1)} kg/m²`);
+    }
+
+    // Glicemia al azar
+    let ptsGlic = glicemia >= 200 ? 2 : glicemia >= 140 ? 1 : 0;
+    agregar("Glicemia al azar", ptsGlic, `${glicemia.toFixed(0)} mg/dL`);
+
+    // HbA1c
+    let ptsA1c = hba1c >= 6.5 ? 2 : hba1c >= 5.7 ? 1 : 0;
+    agregar("HbA1c", ptsA1c, `${hba1c.toFixed(1)} %`);
+
+    const maximo = 4 + 4 + 1 + 2 + 3 + (imc !== null ? 2 : 0) + 2 + 2; // techo dinámico
+    const proporcion = puntaje / maximo;
+
+    let categoria, textoInsignia, color, resumen;
+    if (proporcion < 0.20) {
+      categoria = 0; textoInsignia = "Riesgo bajo"; color = "#3fae7a";
+      resumen = "El conjunto de valores ingresados se ubica en un rango orientativo favorable.";
+    } else if (proporcion < 0.40) {
+      categoria = 1; textoInsignia = "Riesgo moderado"; color = "#d6ee54";
+      resumen = "Hay algunos componentes para revisar junto con el resto de tu historia clínica.";
+    } else if (proporcion < 0.65) {
+      categoria = 2; textoInsignia = "Riesgo alto"; color = "#f3c665";
+      resumen = "Varios componentes están elevados; se sugiere valoración médica para ampliar el estudio.";
+    } else {
+      categoria = 3; textoInsignia = "Riesgo muy alto"; color = "#c94f43";
+      resumen = "El conjunto de valores sugiere una carga de riesgo importante. Se recomienda consulta médica prioritaria.";
+    }
+
+    // Aguja: 0deg (izquierda, bajo) a 180deg (derecha, muy alto)
+    const anguloAguja = Math.min(proporcion, 1) * 180;
+    document.getElementById("agujaLinea").setAttribute("transform", `rotate(${anguloAguja} 110 116)`);
+
+    document.getElementById("salidaPuntaje").textContent = `${puntaje} / ${maximo}`;
+
+    const insignia = document.getElementById("insignia");
+    insignia.textContent = textoInsignia;
+    insignia.style.background = color;
+    insignia.style.color = categoria >= 2 ? "#3a1712" : "#173c33";
+
+    document.getElementById("resumen").textContent = resumen;
+
+    document.getElementById("desglose").innerHTML = items
+      .map((i) => `<div class="fila-desglose"><span>${i.etiqueta} · ${i.detalle}</span><span class="pts">+${i.pts}</span></div>`)
+      .join("");
+
+    const mensajes = [];
+    if (imc === null) {
+      mensajes.push("Añade tu talla para incluir el IMC en el índice.");
+    }
+    if (ldlCalculado) {
+      mensajes.push("El LDL fue estimado con la fórmula de Friedewald; confirma el valor reportado por tu laboratorio.");
+    }
+    if (ldl !== null && ldl >= 190) {
+      mensajes.push("LDL igual o superior a 190 mg/dL: solicita valoración médica pronta.");
+    }
+    if (trigliceridos >= 500) {
+      mensajes.push("Triglicéridos iguales o superiores a 500 mg/dL: consulta pronto con un profesional de salud.");
+    }
+    if (glicemia >= 200 || hba1c >= 6.5) {
+      mensajes.push("Los valores de glicemia y/o HbA1c están en rango de diabetes; se sugiere confirmación y seguimiento médico.");
+    } else if (glicemia >= 140 || hba1c >= 5.7) {
+      mensajes.push("Los valores de glicemia y/o HbA1c sugieren prediabetes; conviene ampliar el estudio.");
+    }
+    mensajes.push("Este índice no sustituye calculadoras validadas (ASCVD, SCORE2) ni la valoración clínica presencial.");
+
+    document.getElementById("alertas").innerHTML = mensajes
+      .map((m) => `<div class="alerta">● &nbsp;${m}</div>`)
+      .join("");
+
+    document.getElementById("estadoVacio").style.display = "none";
+    document.getElementById("resultado").classList.add("visible");
+
+    if (window.innerWidth <= 880) {
+      document.getElementById("resultado").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  formulario.addEventListener("submit", calcularIndice);
+  document.getElementById("botonCalcular").addEventListener("click", calcularIndice);
+</script>
+</body>
+</html>
